@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanAgent · 智能日计划生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1A2A5A 0%, #2A4A8A 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        .logo {
+            font-size: 56px;
+            margin-bottom: 8px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1A2A5A;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: #4A5A7A;
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+        .badge {
+            display: inline-block;
+            background: #E8F2FF;
+            color: #2A5C8A;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 28px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .input-group input {
+            padding: 12px 18px;
+            border: 2px solid #E2E6EE;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            width: 180px;
+            text-align: center;
+            outline: none;
+            transition: border 0.2s;
+            font-family: 'Courier New', monospace;
+        }
+        .input-group input:focus {
+            border-color: #4A9EFF;
+            box-shadow: 0 0 0 4px rgba(74,158,255,0.15);
+        }
+        .input-group input::placeholder {
+            letter-spacing: 0;
+            font-weight: 400;
+            font-family: 'Segoe UI', sans-serif;
+            color: #AAB5C5;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1A2A5A, #2A4A8A);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26,42,90,0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(26,42,90,0.35);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-download {
+            background: linear-gradient(135deg, #4A9EFF, #2A7AD8);
+            color: white;
+            font-size: 18px;
+            padding: 14px 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-top: 12px;
+            box-shadow: 0 4px 16px rgba(74,158,255,0.3);
+            transition: all 0.2s;
+        }
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(74,158,255,0.4);
+        }
+        .btn-download svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+        .message {
+            margin-top: 16px;
+            font-size: 14px;
+            min-height: 28px;
+        }
+        .message.error {
+            color: #D32F2F;
+        }
+        .message.success {
+            color: #2E7D32;
+        }
+        .features {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid #E8ECF2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: left;
+            font-size: 13px;
+            color: #4A5A7A;
+        }
+        .features span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .features span::before {
+            content: "✓";
+            color: #4A9EFF;
+            font-weight: 700;
+        }
+        .footer {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #AAB5C5;
+        }
+        .footer a {
+            color: #4A9EFF;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .extract-code {
+            font-size: 13px;
+            color: #8899BB;
+            margin-top: 8px;
+        }
+        .file-size {
+            font-size: 12px;
+            color: #8899BB;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">📋</div>
+        <h1>PlanAgent</h1>
+        <div class="subtitle">智能日计划生成器</div>
+        <div class="badge">v1.0.0 · 开源免费</div>
+
+        <!-- 提取码验证区 -->
+        <div id="verifyArea">
+            <div class="input-group">
+                <input type="password" id="codeInput" maxlength="6" placeholder="输入提取码" autocomplete="off">
+                <button class="btn btn-primary" id="verifyBtn">验证</button>
+            </div>
+            <div class="extract-code">提取码为 6 位数字</div>
+            <div class="message" id="message"></div>
+        </div>
+
+        <!-- 下载区（默认隐藏） -->
+        <div id="downloadArea" class="hidden">
+            <p style="color:#2E7D32; font-weight:600; font-size:15px;">✅ 验证通过！</p>
+            <a href="download/PlanAgent.exe" class="btn-download" id="downloadBtn">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                下载 PlanAgent.exe
+            </a>
+            <div class="file-size">Windows 版本 · 单文件 · 无需安装</div>
+            <div style="margin-top: 4px; font-size:12px; color:#8899BB;">
+                如遇下载问题，请尝试刷新后重试
+            </div>
+        </div>
+
+        <!-- 功能列表 -->
+        <div class="features">
+            <span>智能任务调度</span>
+            <span>自定义规则引擎</span>
+            <span>多格式导出</span>
+            <span>暗色主题</span>
+            <span>历史记录</span>
+            <span>备份恢复</span>
+        </div>
+
+        <div class="footer">
+            © 2026 Voron Team · 基于 GPL-3.0 开源 &nbsp;|&nbsp; <a href="https://github.com/Zephyr424/PlanAgent_Website" target="_blank">GitHub</a>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_CODE = '573728';
+        const verifyBtn = document.getElementById('verifyBtn');
+        const codeInput = document.getElementById('codeInput');
+        const message = document.getElementById('message');
+        const verifyArea = document.getElementById('verifyArea');
+        const downloadArea = document.getElementById('downloadArea');
+
+        function verifyCode() {
+            const input = codeInput.value.trim();
+            if (!input) {
+                message.textContent = '请输入提取码';
+                message.className = 'message error';
+                return;
+            }
+            if (input === CORRECT_CODE) {
+                message.textContent = '✅ 验证成功！';
+                message.className = 'message success';
+                verifyArea.classList.add('hidden');
+                downloadArea.classList.remove('hidden');
+            } else {
+                message.textContent = '❌ 提取码错误，请重试';
+                message.className = 'message error';
+                codeInput.value = '';
+                codeInput.focus();
+            }
+        }
+
+        verifyBtn.addEventListener('click', verifyCode);
+        codeInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                verifyCode();
+            }
+        });
+
+        codeInput.focus();
+    </script>
+</body>
+</html>
